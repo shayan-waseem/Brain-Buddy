@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="midnight">#111827</color>
+    <color name="indigo">#4F46E5</color>
+    <color name="violet">#7C3AED</color>
+    <color name="accent_blue">#2563EB</color>
+    <color name="background">#F6F7FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#171A23</color>
+    <color name="text_secondary">#697184</color>
+    <color name="border">#E7E9F0</color>
+    <color name="success">#16A34A</color>
+    <color name="warning">#F59E0B</color>
+    <color name="danger">#DC2626</color>
+</resources>

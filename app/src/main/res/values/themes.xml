@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BrainBuddy" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/indigo</item>
+        <item name="colorOnPrimary">@color/surface</item>
+        <item name="colorSecondary">@color/violet</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+    <style name="Theme.BrainBuddy.Splash" parent="Theme.BrainBuddy">
+        <item name="android:windowBackground">@color/indigo</item>
+    </style>
+</resources>

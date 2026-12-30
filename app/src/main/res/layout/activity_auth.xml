@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <ImageView android:layout_width="64dp" android:layout_height="64dp"
+            android:src="@drawable/ic_launcher" android:layout_marginTop="42dp"
+            android:contentDescription="@string/app_name"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Welcome back" android:textSize="30sp" android:textStyle="bold"
+            android:textColor="@color/text_primary" android:layout_marginTop="20dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Sign in to continue learning with your campus community."
+            android:textColor="@color/text_secondary" android:layout_marginTop="8dp"/>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="32dp" android:hint="University email">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edit_email" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:inputType="textEmailAddress"
+                android:text="shayan@ssuet.edu.pk"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:hint="Password">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_password" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:inputType="textPassword"
+                    android:text="brainbuddy"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:id="@+id/text_password_toggle" android:layout_width="wrap_content"
+                android:layout_height="48dp" android:text="Show" android:gravity="center"
+                android:textColor="@color/indigo" android:padding="12dp"/>
+        </LinearLayout>
+        <Button android:id="@+id/button_login" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Sign in" android:layout_marginTop="24dp"/>
+        <Button android:id="@+id/button_demo" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Continue as demo student"
+            android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.OutlinedButton"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Demo mode is stored locally. No real account or cloud verification is used."
+            android:textSize="12sp" android:textColor="@color/text_secondary"
+            android:gravity="center" android:layout_marginTop="18dp"/>
+    </LinearLayout>
+</ScrollView>

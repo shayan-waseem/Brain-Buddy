@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="SC&amp;D Laboratory" android:textSize="26sp" android:textStyle="bold"
+            android:textColor="@color/text_primary"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Isolated developer demonstrations for concurrency and Java concepts."
+            android:textColor="@color/text_secondary" android:layout_marginTop="6dp"/>
+        <Button android:id="@+id/lab_thread" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Start countdown thread" android:layout_marginTop="16dp"/>
+        <Button android:id="@+id/lab_producer" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Run producer-consumer demo"
+            android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.TonalButton"/>
+        <Button android:id="@+id/lab_lock_safe" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Run safe lock order"
+            android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.OutlinedButton"/>
+        <Button android:id="@+id/lab_lock_timeout" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Run bounded lock timeout demo"
+            android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.OutlinedButton"/>
+        <Button android:id="@+id/lab_stop" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Stop background work"
+            android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.TextButton"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Live events" android:textStyle="bold" android:layout_marginTop="18dp"
+            android:textColor="@color/text_primary"/>
+        <TextView android:id="@+id/lab_output" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:background="@drawable/bg_card"
+            android:padding="16dp" android:text="No demonstrations running."
+            android:textColor="@color/text_primary" android:layout_marginTop="8dp"
+            android:lineSpacingExtra="4dp"/>
+    </LinearLayout>
+</ScrollView>

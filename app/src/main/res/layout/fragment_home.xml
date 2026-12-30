@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/text_date" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="@color/text_secondary"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Good evening, Shayan" android:textSize="26sp" android:textStyle="bold"
+            android:textColor="@color/text_primary" android:layout_marginTop="4dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="18dp">
+            <Button android:id="@+id/button_create_group" android:layout_width="0dp"
+                android:layout_height="52dp" android:layout_weight="1" android:text="Create group"/>
+            <View android:layout_width="10dp" android:layout_height="1dp"/>
+            <Button android:id="@+id/button_schedule" android:layout_width="0dp"
+                android:layout_height="52dp" android:layout_weight="1" android:text="Schedule"
+                style="@style/Widget.Material3.Button.TonalButton"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="8dp">
+            <Button android:id="@+id/button_resources" android:layout_width="0dp"
+                android:layout_height="48dp" android:layout_weight="1" android:text="Resources"
+                style="@style/Widget.Material3.Button.OutlinedButton"/>
+            <View android:layout_width="10dp" android:layout_height="1dp"/>
+            <Button android:id="@+id/button_discussions" android:layout_width="0dp"
+                android:layout_height="48dp" android:layout_weight="1" android:text="Discussions"
+                style="@style/Widget.Material3.Button.OutlinedButton"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Recommended for you" android:textSize="18sp" android:textStyle="bold"
+            android:textColor="@color/text_primary" android:layout_marginTop="24dp"/>
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/home_list"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" android:layout_marginTop="8dp"/>
+    </LinearLayout>
+</ScrollView>

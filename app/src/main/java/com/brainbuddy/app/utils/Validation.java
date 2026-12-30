@@ -10,7 +10,8 @@ public final class Validation {
     }
 
     public static boolean validEmail(String email) {
-        return email != null && email.toLowerCase(Locale.US).matches("[a-z0-9._%+-]+@(?:ssuet\\.edu\\.pk|gmail\\.com)");
+        return email != null && email.toLowerCase(Locale.US)
+                .matches("[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}");
     }
 
     public static boolean validPassword(String password) {

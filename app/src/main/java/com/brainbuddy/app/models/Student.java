@@ -14,9 +14,16 @@ public final class Student {
     private final String mode;
     private final String availability;
     private final String bio;
+    private final String university;
 
     public Student(int id, String name, String degree, int semester, List<String> subjects,
                    List<String> interests, String mode, String availability, String bio) {
+        this(id, name, degree, semester, subjects, interests, mode, availability, bio, "");
+    }
+
+    public Student(int id, String name, String degree, int semester, List<String> subjects,
+                   List<String> interests, String mode, String availability, String bio,
+                   String university) {
         this.id = id;
         this.name = name;
         this.degree = degree;
@@ -26,6 +33,7 @@ public final class Student {
         this.mode = mode;
         this.availability = availability;
         this.bio = bio;
+        this.university = university;
     }
 
     public int getId() { return id; }
@@ -37,4 +45,5 @@ public final class Student {
     public String getMode() { return mode; }
     public String getAvailability() { return availability; }
     public String getBio() { return bio; }
+    public String getUniversity() { return university; }
 }

@@ -104,6 +104,7 @@
     .wide-list { display: grid; gap: 12px; }
     .wide-row { padding: 15px; border: 1px solid var(--line); border-radius: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: white; }
     .wide-row:hover { border-color: #cfcdff; }
+    [hidden] { display: none !important; }
     .toolbar { display: flex; gap: 9px; align-items: center; margin-bottom: 15px; flex-wrap: wrap; }
     .toolbar input { flex: 1; min-width: 180px; border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; outline: none; }
     .toolbar select { border: 1px solid var(--line); background: white; padding: 10px 12px; border-radius: 10px; color: #555b70; }
@@ -122,11 +123,27 @@
     dialog::backdrop { background: #171a2b77; backdrop-filter: blur(3px); }
     dialog h2 { margin: 0 0 15px; font-size: 19px; }
     dialog label { display: block; margin: 12px 0 5px; color: #60667a; font-size: 12px; font-weight: 650; }
-    dialog input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
+    dialog input, dialog textarea, dialog select { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px; background: white; color: var(--ink); }
+    dialog textarea { resize: vertical; font: inherit; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #20223a; color: white; border-radius: 12px; padding: 11px 16px; box-shadow: var(--shadow); transition: .2s; z-index: 5; }
     .toast.show { opacity: 1; transform: translate(-50%,0); }
     footer { color: #9a9eae; text-align: center; padding: 22px; font-size: 10px; }
+    .auth-screen { display: none; min-height: 100vh; place-items: center; padding: 24px; background: radial-gradient(ellipse at 75% 15%,#e9e7ff 0,transparent 42%),var(--canvas); }
+    body.auth-mode .layout { display: none; }
+    body.auth-mode .auth-screen { display: grid; }
+    .auth-card { width: min(440px,100%); background: white; border: 1px solid var(--line); border-radius: 22px; padding: 30px; box-shadow: var(--shadow); }
+    .auth-brand { display: flex; align-items: center; gap: 11px; font-weight: 750; font-size: 18px; margin-bottom: 25px; }
+    .auth-card h1 { font-size: 27px; margin: 0 0 8px; }
+    .auth-card .subline { margin-bottom: 18px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: #f5f5fb; border-radius: 11px; margin: 18px 0; }
+    .auth-tabs button { border: 0; border-radius: 8px; background: transparent; padding: 9px; color: var(--muted); font-weight: 650; }
+    .auth-tabs button.active { background: white; color: var(--brand); box-shadow: 0 1px 5px #171a2b12; }
+    .auth-card label { display: block; margin: 12px 0 5px; font-size: 12px; font-weight: 650; color: #60667a; }
+    .auth-card input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 11px; outline: none; }
+    .auth-card input:focus { border-color: #aaa6fa; box-shadow: 0 0 0 3px #5148dc14; }
+    .auth-card .primary, .auth-card .secondary { width: 100%; margin-top: 12px; min-height: 44px; }
+    .auth-note { font-size: 11px; color: var(--muted); line-height: 1.5; margin: 15px 0 0; }
     @media(max-width: 950px) { .layout { grid-template-columns: 210px 1fr; } .page { padding: 26px 24px; } .topbar { padding: 0 24px; } .grid { grid-template-columns: 1fr; } .side-extra { display: none; } }
     @media(max-width: 650px) {
       .layout { display: block; padding-bottom: 68px; }
@@ -153,6 +170,66 @@
   </style>
 </head>
 <body>
+  <section class="auth-screen" id="auth-screen" aria-label="Sign in">
+    <div class="auth-card">
+      <div class="auth-brand"><div class="brand-mark">✦</div> Brain Buddy</div>
+      <div class="eyebrow">YOUR SSUET STUDY SPACE</div>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="subline" id="auth-subtitle">Sign in to continue to your dashboard.</p>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="active" id="auth-signin-tab">Sign in</button>
+        <button type="button" id="auth-signup-tab">Create account</button>
+      </div>
+      <form id="auth-form">
+        <div id="auth-name-wrap" hidden>
+          <label for="auth-name">Your name</label>
+          <input id="auth-name" autocomplete="name" placeholder="e.g. Shayan" minlength="2">
+        </div>
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+        <button type="submit" class="primary" id="auth-submit">Sign in</button>
+      </form>
+      <button type="button" class="secondary" id="auth-guest">Continue as guest</button>
+      <p class="auth-note">This preview uses local demo sign-in only. It does not verify accounts or store passwords. Your profile and activity stay in this browser.</p>
+    </div>
+  </section>
+  <dialog id="profile-prompt-dialog">
+    <h2>Complete your profile</h2>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="profile-prompt-skip">Skip for now</button>
+      <button type="button" class="primary" id="profile-prompt-complete">Complete profile</button>
+    </div>
+  </dialog>
+  <dialog id="complete-profile-dialog">
+    <form id="complete-profile-form">
+      <h2>Complete your profile</h2>
+      <p class="subline">Add your study details before entering your dashboard.</p>
+      <label for="complete-name">Your name</label>
+      <input id="complete-name" required minlength="2">
+      <label for="complete-university">University</label>
+      <input id="complete-university" required>
+      <label for="complete-degree">Degree / field of study</label>
+      <input id="complete-degree" required placeholder="e.g. Software Engineering">
+      <label for="complete-semester">Semester</label>
+      <input id="complete-semester" type="number" min="1" max="12" required>
+      <label for="complete-subjects">Subjects (comma separated)</label>
+      <input id="complete-subjects" required placeholder="e.g. Databases, Operating Systems">
+      <label for="complete-interests">Academic interests</label>
+      <input id="complete-interests" required placeholder="e.g. AI, mobile development">
+      <label for="complete-mode">Preferred study mode</label>
+      <select id="complete-mode" required><option value="" selected disabled>Choose a study mode</option><option>Both</option><option>Online</option><option>In-person</option></select>
+      <label for="complete-availability">Availability</label>
+      <input id="complete-availability" required placeholder="e.g. Weekdays after 4 PM">
+      <label for="complete-about">About (optional)</label>
+      <textarea id="complete-about" rows="3"></textarea>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="complete-back">Back</button>
+        <button type="submit" class="primary">Save and continue</button>
+      </div>
+    </form>
+  </dialog>
   <div class="layout">
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">✦</div> Brain Buddy</div>
@@ -168,9 +245,9 @@
         <div class="help-card">
           <strong>Study smarter together</strong>
           <p>Find your people, share knowledge, and make progress as a team.</p>
-          <button class="link-button" data-action="toast" data-message="Welcome to the Brain Buddy UI preview!">Explore Brain Buddy →</button>
+          <button class="link-button" data-action="about">Explore Brain Buddy →</button>
         </div>
-        <div class="user-mini"><div class="avatar">SA</div><div><strong>Shayan Ali</strong><span>SSUET · Semester 6</span></div></div>
+        <div class="user-mini"><div class="avatar">S</div><div><strong>Shayan</strong><span>SSUET · Semester 6</span></div></div>
       </div>
     </aside>
     <main>
@@ -183,76 +260,570 @@
         </div>
       </header>
       <section class="page" id="page"></section>
-      <footer>Brain Buddy UI preview · Fictional demo content · Offline, no account required</footer>
+      <footer>Brain Buddy UI preview · Offline demo · Changes save on this device</footer>
     </main>
   </div>
   <dialog id="create-dialog">
-    <form method="dialog" id="create-form">
+    <form id="create-form">
       <h2 id="dialog-title">Create a study group</h2>
-      <label for="create-name">Name</label><input id="create-name" required placeholder="e.g. Java OOP Circle">
-      <label for="create-subject">Subject</label><input id="create-subject" required placeholder="e.g. Object-Oriented Programming">
-      <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="dialog-save" value="default">Create</button></div>
+      <label for="create-name" id="create-name-label">Name</label><input id="create-name" required placeholder="e.g. Java OOP Circle">
+      <label for="create-subject" id="create-subject-label">Subject</label><input id="create-subject" required placeholder="e.g. Object-Oriented Programming">
+      <div id="create-dynamic"></div>
+      <div class="dialog-actions"><button type="button" class="secondary" id="dialog-cancel">Cancel</button><button type="submit" class="primary" id="dialog-save">Create</button></div>
     </form>
+  </dialog>
+  <dialog id="detail-dialog">
+    <div id="detail-content"></div>
+    <div class="dialog-actions"><button type="button" class="secondary" id="detail-close">Close</button></div>
   </dialog>
   <div class="toast" id="toast"></div>
   <script>
-    const groups = [
-      {name:"DSA Problem Solvers", subject:"Data Structures and Algorithms", members:8, max:12, color:"", icon:"⌘"},
-      {name:"Database Exam Preparation", subject:"Database Systems", members:7, max:10, color:"blue", icon:"▤"},
-      {name:"Java OOP Study Circle", subject:"Object-Oriented Programming", members:5, max:8, color:"gold", icon:"⌘"},
-      {name:"AI and ML Learners", subject:"Artificial Intelligence", members:9, max:15, color:"green", icon:"✳"}
-    ];
-    const people = [
-      {name:"Areeba Khan", degree:"Computer Science · Semester 5", subjects:"DSA, Artificial Intelligence", match:92, avatar:"AK", color:"green"},
-      {name:"Hamza Raza", degree:"Software Engineering · Semester 6", subjects:"Database Systems, Software Engineering", match:86, avatar:"HR", color:"orange"},
-      {name:"Zara Ahmed", degree:"Computer Science · Semester 4", subjects:"OOP, Operating Systems", match:74, avatar:"ZA", color:"pink"}
-    ];
-    const sessions = [
-      {subject:"Database Systems", topic:"SQL Joins", when:"Today · 4:00 PM", mode:"Online", location:"Study room link"},
-      {subject:"Data Structures", topic:"Graph Traversals", when:"Tomorrow · 11:00 AM", mode:"In-person", location:"SSUET Library · Room 204"},
-      {subject:"Software Construction", topic:"JUnit Test Cases", when:"Friday · 2:30 PM", mode:"Online", location:"Teams study room"}
-    ];
-    const discussions = [
-      ["How to approach the Dijkstra proof?","Data Structures and Algorithms","4 replies","Areeba Khan"],
-      ["Difference between 3NF and BCNF?","Database Systems","7 replies","Hamza Raza"],
-      ["How to structure use cases?","Software Engineering","2 replies","Shayan Ali"]
-    ];
+    const STORAGE_KEY = "brain-buddy-preview-v1";
+    const AUTH_KEY = "brain-buddy-preview-session";
+    const futureDate = days => {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      date.setHours(16, 0, 0, 0);
+      return date.toISOString();
+    };
+    const initialState = {
+      groups: [
+        {id:"g1",name:"DSA Problem Solvers",subject:"Data Structures and Algorithms",description:"Daily coding practice, topic explanations and interview preparation.",members:8,max:12,color:"",icon:"⌘"},
+        {id:"g2",name:"Database Exam Preparation",subject:"Database Systems",description:"SQL joins, normalization and ER modeling revision.",members:7,max:10,color:"blue",icon:"▤"},
+        {id:"g3",name:"Java OOP Study Circle",subject:"Object-Oriented Programming",description:"A focused circle for Java OOP labs and projects.",members:5,max:8,color:"gold",icon:"⌘",isPrivate:true},
+        {id:"g4",name:"AI and ML Learners",subject:"Artificial Intelligence",description:"Weekly discussions about machine learning fundamentals.",members:9,max:15,color:"green",icon:"✳"},
+        {id:"g5",name:"Operating Systems Lab Crew",subject:"Operating Systems",description:"Review processes, memory, concurrency and file systems together.",members:6,max:10,color:"blue",icon:"▦"},
+        {id:"g6",name:"Software Construction Workshop",subject:"Software Construction",description:"Practice testing, design, code review and maintainable Java.",members:4,max:8,color:"green",icon:"✦"}
+      ],
+      people: [
+        {id:"p1",name:"Areeba Khan",degree:"Computer Science · Semester 5",subjects:"DSA, Artificial Intelligence",match:92,avatar:"AK",color:"green",mode:"Online"},
+        {id:"p2",name:"Hamza Raza",degree:"Software Engineering · Semester 6",subjects:"Database Systems, Software Engineering",match:86,avatar:"HR",color:"orange",mode:"In-person"},
+        {id:"p3",name:"Zara Ahmed",degree:"Computer Science · Semester 4",subjects:"OOP, Operating Systems",match:74,avatar:"ZA",color:"pink",mode:"Online"},
+        {id:"p4",name:"Mariam Siddiqui",degree:"Software Engineering · Semester 5",subjects:"Software Construction, Java",match:89,avatar:"MS",color:"green",mode:"Both"},
+        {id:"p5",name:"Usman Farooq",degree:"Computer Science · Semester 6",subjects:"Artificial Intelligence, Data Structures",match:81,avatar:"UF",color:"orange",mode:"Online"},
+        {id:"p6",name:"Hira Malik",degree:"Computer Science · Semester 3",subjects:"Operating Systems, Database Systems",match:77,avatar:"HM",color:"pink",mode:"In-person"}
+      ],
+      sessions: [
+        {id:"s1",subject:"Database Systems",topic:"SQL Joins",dateTime:futureDate(0),mode:"Online",location:"Study room link"},
+        {id:"s2",subject:"Data Structures",topic:"Graph Traversals",dateTime:futureDate(1),mode:"In-person",location:"SSUET Library · Room 204"},
+        {id:"s3",subject:"Software Construction",topic:"JUnit Test Cases",dateTime:futureDate(3),mode:"Online",location:"Teams study room"},
+        {id:"s4",subject:"Operating Systems",topic:"Process Scheduling Review",dateTime:futureDate(4),mode:"Online",location:"Study room link"},
+        {id:"s5",subject:"Artificial Intelligence",topic:"Search Algorithms",dateTime:futureDate(5),mode:"In-person",location:"Library, Room 108"},
+        {id:"s6",subject:"Object-Oriented Programming",topic:"Java Design Patterns",dateTime:futureDate(6),mode:"Online",location:"Teams study room"}
+      ],
+      resources: [
+        {id:"r1",title:"OpenDSA: Data Structures and Algorithms",subject:"Data Structures and Algorithms",type:"Open textbook",description:"Virginia Tech's interactive modules for data structures and algorithms.",link:"https://opendsa-server.cs.vt.edu/ODSA/Books/CS3/html/"},
+        {id:"r2",title:"Database Systems (MIT 6.830)",subject:"Database Systems",type:"Course notes",description:"MIT OpenCourseWare lectures and assignments on database systems.",link:"https://ocw.mit.edu/courses/6-830-database-systems-fall-2010/"},
+        {id:"r3",title:"Operating Systems: Three Easy Pieces",subject:"Operating Systems",type:"Free online textbook",description:"University of Wisconsin–Madison text on virtualization, concurrency and persistence.",link:"https://pages.cs.wisc.edu/~remzi/OSTEP/"},
+        {id:"r4",title:"Software Construction (MIT 6.005)",subject:"Software Construction",type:"Course notes",description:"MIT OpenCourseWare materials on testing, specifications, design and concurrency.",link:"https://ocw.mit.edu/courses/6-005-software-construction-spring-2016/"},
+        {id:"r5",title:"Introduction to Artificial Intelligence (Berkeley CS 188)",subject:"Artificial Intelligence",type:"Open textbook",description:"UC Berkeley course text on search, reasoning, decision-making and learning.",link:"https://inst.eecs.berkeley.edu/~cs188/textbook/"},
+        {id:"r6",title:"Java Object-Oriented Programming Tutorials",subject:"Object-Oriented Programming",type:"Official tutorials",description:"Official Java learning materials for classes, objects and core language concepts.",link:"https://dev.java/learn/language/oop/"},
+        {id:"r7",title:"Introduction to Algorithms (MIT 6.006)",subject:"Data Structures and Algorithms",type:"Course notes",description:"MIT OpenCourseWare lectures, assignments and notes on algorithms.",link:"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/"}
+      ],
+      discussions: [
+        {id:"d1",title:"How to approach the Dijkstra proof?",subject:"Data Structures and Algorithms",body:"I understand the algorithm but need help explaining the greedy correctness proof.",owner:"Areeba Khan",replies:["Use the cut property and show that the discovered distance is minimal."],resolved:false},
+        {id:"d2",title:"Difference between 3NF and BCNF?",subject:"Database Systems",body:"Does every 3NF table satisfy BCNF? Please explain with an example.",owner:"Hamza Raza",replies:["BCNF is stricter. A 3NF relation can still fail BCNF in some cases."],resolved:false},
+        {id:"d3",title:"How to structure use cases?",subject:"Software Engineering",body:"Looking for a clean format for our group project use-case descriptions.",owner:"Shayan",replies:[],resolved:true},
+        {id:"d4",title:"What is a race condition in a shared counter?",subject:"Operating Systems",body:"I can reproduce inconsistent values with two threads. What synchronization concept should I review?",owner:"Mariam Siddiqui",replies:[],resolved:false},
+        {id:"d5",title:"When should I use an interface in Java?",subject:"Object-Oriented Programming",body:"I understand implementing interfaces, but how do I decide when one improves the design?",owner:"Usman Farooq",replies:[],resolved:false},
+        {id:"d6",title:"How does BFS find a shortest path?",subject:"Data Structures and Algorithms",body:"Could someone explain why breadth-first search gives shortest paths in an unweighted graph?",owner:"Hira Malik",replies:[],resolved:false}
+      ],
+      connections: [],
+      notifications: [
+        {id:"n1",title:"Welcome to Brain Buddy",message:"Your study space is ready. Explore groups and share what you know.",read:false},
+        {id:"n2",title:"Session reminder",message:"Your sample SQL joins study session is coming up.",read:false}
+      ],
+      profile: {
+        name:"Shayan",degree:"BS Software Engineering",semester:6,
+        university:"Sir Syed University of Engineering and Technology",
+        subjects:"Data Structures, Database Systems, Software Construction",
+        interests:"Competitive programming, AI, UI/UX",
+        about:"Software engineering student who enjoys practical projects and collaborative learning.",
+        mode:"Both",availability:"Weekdays after 4 PM"
+      },
+      profileComplete:false
+    };
+    const copy = value => JSON.parse(JSON.stringify(value));
+    const itemKey = item => item.id || `${item.name||item.title||item.topic||""}|${item.subject||""}`;
+    const validRecords = (value, defaults) => Array.isArray(value)
+      ? value.filter(item=>item&&typeof item==="object"&&!Array.isArray(item))
+      : copy(defaults);
+    function mergeSeed(defaults, saved) {
+      const savedByKey=new Map(saved.map(item=>[itemKey(item),item]));
+      const seeded=defaults.map(item=>savedByKey.has(itemKey(item))
+        ?{...item,...savedByKey.get(itemKey(item))}
+        :item);
+      const seedKeys=new Set(defaults.map(itemKey));
+      return seeded.concat(saved.filter(item=>!seedKeys.has(itemKey(item))));
+    }
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return copy(initialState);
+      const parsed = JSON.parse(saved);
+      const merged = {
+        ...copy(initialState),
+        ...parsed,
+        groups:mergeSeed(initialState.groups,validRecords(parsed.groups,initialState.groups)),
+        people:mergeSeed(initialState.people,validRecords(parsed.people,initialState.people)),
+        sessions:mergeSeed(initialState.sessions,validRecords(parsed.sessions,initialState.sessions)),
+        resources:mergeSeed(initialState.resources,validRecords(parsed.resources,initialState.resources)),
+        discussions:mergeSeed(initialState.discussions,validRecords(parsed.discussions,initialState.discussions)),
+        connections:Array.isArray(parsed.connections)?parsed.connections:[],
+        notifications:Array.isArray(parsed.notifications)?parsed.notifications:[],
+        profile:{...copy(initialState.profile),...(parsed.profile||{})}
+      };
+      if(merged.profile.name==="Shayan Ali")merged.profile.name="Shayan";
+      merged.discussions.forEach(item=>{if(item.owner==="Shayan Ali")item.owner="Shayan";});
+      return merged;
+    }
+    let state = loadState();
     let currentPage = "home";
     let createKind = "group";
+    let scheduleFilter = "all";
+    let authMode = "signin";
     const page = document.getElementById("page");
     const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const groupRow = g => `<div class="group-row searchable" data-search="${esc((g.name+' '+g.subject).toLowerCase())}"><div class="group-art ${g.color}">${g.icon}</div><div><span class="row-title">${esc(g.name)}</span><span class="row-sub">${esc(g.subject)} · ${g.members}/${g.max} members</span></div><span class="pill">${g.isNew?"New":"Open"}</span></div>`;
-    const personRow = p => `<div class="partner searchable" data-search="${esc((p.name+' '+p.subjects+' '+p.degree).toLowerCase())}"><div class="avatar ${p.color}">${p.avatar}</div><div><span class="row-title">${esc(p.name)}</span><span class="row-sub">${esc(p.subjects)}</span></div><span class="match">${p.match}% match</span></div>`;
-    const sessionRow = s => `<div class="wide-row searchable" data-search="${esc((s.subject+' '+s.topic+' '+s.when+' '+s.mode).toLowerCase())}"><div class="resource"><div class="group-art">${s.mode==="Online"?"◉":"⌖"}</div><div><span class="row-title">${esc(s.topic)}</span><span class="row-sub">${esc(s.subject)} · ${esc(s.location)}</span></div></div><span class="pill ${s.when.startsWith("Today")?"amber":"green"}">${esc(s.when)}</span></div>`;
-    function homeView(){return `
-      <div class="welcome"><div><div class="eyebrow">Monday, 28 December 2026</div><h1>Good evening, Shayan <span style="font-size:24px">✦</span></h1><div class="subline">Ready to make today a little more productive?</div></div><button class="primary" data-create="group">＋ Create a group</button></div>
-      <div class="grid"><div class="stack">
-        <section class="card featured"><div class="card-body"><div class="eyebrow">YOUR NEXT STUDY SESSION</div><h2>Database Systems — SQL Joins</h2><p>Get ready to master relational queries with your study circle.</p><div class="session-bottom"><div class="session-meta"><span>◷ Today, 4:00 PM</span><span>◉ Online</span></div><button class="secondary" data-page="schedule">View session →</button></div></div></section>
-        <div class="stats"><article class="card stat"><div class="stat-top">Study groups <span class="stat-icon">◫</span></div><strong>4</strong><small>↑ 2 joined this month</small></article><article class="card stat"><div class="stat-top">Study partners <span class="stat-icon">♧</span></div><strong>12</strong><small>↑ 3 new matches</small></article><article class="card stat"><div class="stat-top">Hours this week <span class="stat-icon">◷</span></div><strong>8.5</strong><small>↑ Keep the momentum</small></article></div>
-        <section class="card"><div class="card-head"><h2 class="section-title">Recommended study groups</h2><button class="text-link" data-page="groups">See all</button></div><div class="card-body"><div class="group-list">${groups.slice(0,3).map(groupRow).join("")}</div></div></section>
-      </div><div class="stack side-extra">
-        <section class="card"><div class="card-head"><h2 class="section-title">Study partners for you</h2><button class="text-link" data-page="discover">Explore</button></div><div class="card-body"><div class="partner-list">${people.slice(0,2).map(personRow).join("")}</div></div></section>
-        <section class="card"><div class="card-head"><h2 class="section-title">Quick actions</h2></div><div class="card-body"><div class="quick-grid"><button class="quick" data-create="session"><b>＋</b>Schedule a session</button><button class="quick" data-page="discover"><b>⌕</b>Find a study partner</button><button class="quick" data-page="resources"><b>▤</b>Browse resources</button><button class="quick" data-page="discussions"><b>✎</b>Ask a question</button></div></div></section>
-        <section class="card"><div class="card-head"><h2 class="section-title">Recently shared</h2><button class="text-link" data-page="resources">Browse</button></div><div class="card-body"><div class="resource"><div class="file-icon">PDF</div><div><span class="row-title">SQL Joins Cheat Sheet</span><span class="row-sub">Database Systems · 2 hours ago</span></div></div></div></section>
-      </div></div>`}
-    function groupsView(){return `<div class="welcome"><div><div class="eyebrow">YOUR CAMPUS COMMUNITY</div><h1>Study Groups</h1><div class="subline">Find your people and learn together.</div></div><button class="primary" data-create="group">＋ Create a group</button></div><div class="toolbar"><input id="local-search" placeholder="Search groups or subjects..."><select id="group-filter"><option>All subjects</option><option>Database Systems</option><option>Data Structures and Algorithms</option><option>Artificial Intelligence</option></select><button class="secondary" data-action="toast" data-message="Showing groups with open spots">⌄ Filters</button></div><section class="card"><div class="card-head"><h2 class="section-title">Recommended for you</h2><span class="pill green">4 groups</span></div><div class="card-body"><div class="wide-list">${groups.map(g=>`<div class="wide-row searchable" data-search="${esc((g.name+' '+g.subject).toLowerCase())}"><div class="resource"><div class="group-art ${g.color}">${g.icon}</div><div><span class="row-title">${esc(g.name)}</span><span class="row-sub">${esc(g.subject)} · ${esc(g.members)} members</span><span class="row-sub">${g.isPrivate?"Private group":"Open to join"} · SSUET</span></div></div><button class="secondary" data-action="join" data-name="${esc(g.name)}">${g.isPrivate?"Request":"Join group"}</button></div>`).join("")}</div></div></section>`}
-    function discoverView(){return `<div class="welcome"><div><div class="eyebrow">BETTER TOGETHER</div><h1>Discover your study circle</h1><div class="subline">Thoughtful matches based on your subjects and study style.</div></div></div><div class="toolbar"><input id="local-search" placeholder="Search students or subjects..."><select><option>All study modes</option><option>Online</option><option>In-person</option></select><select><option>Best match</option><option>Availability</option></select></div><div class="grid"><section class="card"><div class="card-head"><h2 class="section-title">Recommended partners</h2><span class="pill green">3 matches</span></div><div class="card-body"><div class="wide-list">${people.map(p=>`<div class="wide-row searchable" data-search="${esc((p.name+' '+p.subjects+' '+p.degree).toLowerCase())}"><div class="resource"><div class="avatar ${p.color}">${p.avatar}</div><div><span class="row-title">${esc(p.name)} <span class="match">${p.match}% match</span></span><span class="row-sub">${esc(p.degree)}</span><span class="row-sub">Studying: ${esc(p.subjects)}</span><span class="row-sub">Both · Weekday evenings</span></div></div><button class="secondary" data-action="connect" data-name="${esc(p.name)}">Connect</button></div>`).join("")}</div></div></section><section class="card"><div class="card-head"><h2 class="section-title">How matching works</h2></div><div class="card-body"><p class="subline">Matches are calculated locally—not by an AI service.</p><div class="notice"><i class="notice-dot"></i><p><b>Shared subjects</b><small>Highest weight in the score</small></p></div><div class="notice"><i class="notice-dot" style="background:#43b889"></i><p><b>Academic interests</b><small>More overlap means a better fit</small></p></div><div class="notice"><i class="notice-dot" style="background:#efa943"></i><p><b>Mode and availability</b><small>Helps find a practical study partner</small></p></div></div></section></div>`}
-    function scheduleView(){return `<div class="welcome"><div><div class="eyebrow">MAKE TIME TO LEARN</div><h1>Study Schedule</h1><div class="subline">Your upcoming group sessions, all in one place.</div></div><button class="primary" data-create="session">＋ Schedule a session</button></div><div class="toolbar"><button class="secondary" data-action="toast" data-message="Showing your upcoming sessions">Upcoming</button><button class="secondary" data-action="toast" data-message="No past sessions in this demo">Past sessions</button><button class="secondary" data-action="toast" data-message="Calendar view preview">▦ Calendar view</button></div><section class="card"><div class="card-head"><h2 class="section-title">This week</h2><span class="pill">3 sessions</span></div><div class="card-body"><div class="wide-list">${sessions.map(sessionRow).join("")}</div></div></section>`}
-    function resourcesView(){return `<div class="welcome"><div><div class="eyebrow">SHARE WHAT YOU KNOW</div><h1>Academic Resources</h1><div class="subline">A handy shelf for notes, guides, and study material.</div></div><button class="primary" data-action="toast" data-message="The Android app uses the local document picker for adding files.">＋ Add resource</button></div><div class="toolbar"><input id="local-search" placeholder="Search resources or subjects..."><select><option>All subjects</option><option>Database Systems</option><option>Data Structures and Algorithms</option></select><select><option>All types</option><option>PDF</option><option>Notes</option></select></div><div class="grid"><section class="card"><div class="card-head"><h2 class="section-title">Popular this week</h2></div><div class="card-body"><div class="wide-list">${[["SQL Joins Cheat Sheet","Database Systems","PDF"],["Graphs — Lecture Notes","Data Structures and Algorithms","Notes"],["Java OOP Patterns","Object-Oriented Programming","Slides"]].map(r=>`<div class="wide-row searchable" data-search="${esc((r.join(" ")).toLowerCase())}"><div class="resource"><div class="file-icon">${r[2].toUpperCase()}</div><div><span class="row-title">${r[0]}</span><span class="row-sub">${r[1]} · Local demo resource</span></div></div><button class="secondary" data-action="toast" data-message="Demo resource details">Open</button></div>`).join("")}</div></div></section><section class="card"><div class="card-head"><h2 class="section-title">Offline by design</h2></div><div class="card-body"><p class="subline">Demo resource records are local. In the Android app, selected documents use Android's file picker and are not uploaded to the cloud.</p></div></section></div>`}
-    function discussionsView(){return `<div class="welcome"><div><div class="eyebrow">ASK · ANSWER · LEARN</div><h1>Academic Discussions</h1><div class="subline">Good questions make the whole study circle stronger.</div></div><button class="primary" data-action="toast" data-message="The Android app includes a validated local discussion form.">＋ Ask a question</button></div><div class="toolbar"><input id="local-search" placeholder="Search questions or subjects..."><select><option>All subjects</option><option>Database Systems</option></select><button class="secondary" data-action="toast" data-message="Showing unresolved questions">Unresolved</button></div><section class="card"><div class="card-body"><div class="wide-list">${discussions.map(d=>`<div class="wide-row searchable" data-search="${esc((d.join(" ")).toLowerCase())}"><div><span class="row-title">${d[0]}</span><span class="row-sub">${d[1]} · asked by ${d[3]}</span></div><span class="pill">${d[2]}</span></div>`).join("")}</div></div></section>`}
-    function profileView(){return `<div class="welcome"><div><div class="eyebrow">YOUR LEARNING PROFILE</div><h1>Profile & settings</h1><div class="subline">A snapshot of how you like to learn.</div></div><button class="secondary" data-action="toast" data-message="The Android app saves profile settings locally.">Edit profile</button></div><section class="card profile-hero"><div class="avatar">SA</div><div><h2>Shayan Ali</h2><p>BS Software Engineering · Semester 6</p><p style="margin-top:7px">Sir Syed University of Engineering and Technology</p></div><span class="pill green" style="margin-left:auto">Demo student</span></section><div class="grid" style="margin-top:18px"><section class="card"><div class="card-head"><h2 class="section-title">Academic interests</h2></div><div class="card-body"><div class="tag-list"><span class="tag">Data Structures</span><span class="tag">Database Systems</span><span class="tag">Software Construction</span><span class="tag">Competitive programming</span><span class="tag">AI</span></div><h3 style="font-size:13px;margin:24px 0 7px">About</h3><p class="subline">Software engineering student who enjoys practical projects and collaborative learning.</p></div></section><section class="card"><div class="card-head"><h2 class="section-title">Preferences</h2></div><div class="card-body"><div class="notice"><i class="notice-dot"></i><p><b>Study mode</b><small>Online and in-person</small></p></div><div class="notice"><i class="notice-dot" style="background:#43b889"></i><p><b>Availability</b><small>Weekdays after 4 PM</small></p></div><div class="notice"><i class="notice-dot" style="background:#efa943"></i><p><b>Privacy</b><small>Demo data stays on this device</small></p></div></div></section></div>`}
+    const newId = prefix => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    const formatDate = value => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    };
+    function saveState(message) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateNotificationBadge();
+        if (message) toast(message);
+      } catch (error) {
+        console.error("Could not save Brain Buddy data:", error);
+        toast("Could not save on this device. Free up browser storage and try again.");
+      }
+    }
+    function addNotification(title, message) {
+      state.notifications.unshift({id:newId("n"),title,message,read:false});
+    }
+    function unreadCount() {
+      return state.notifications.filter(item=>!item.read).length;
+    }
+    function currentSession() {
+      try { return JSON.parse(sessionStorage.getItem(AUTH_KEY)||"null"); }
+      catch(error) { console.error("Could not read the preview session:",error); return null; }
+    }
+    function displayName() {
+      return currentSession()?.mode==="guest"?"Guest":state.profile.name;
+    }
+    function updateNotificationBadge() {
+      const dot = document.querySelector("#notifications .dot");
+      if (dot) dot.hidden = unreadCount() === 0;
+      document.getElementById("notifications").title = `${unreadCount()} unread notifications`;
+    }
+    function initials(name) {
+      return name.split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
+    }
+    function updateUserChrome() {
+      document.querySelectorAll(".user-mini strong").forEach(el=>el.textContent=displayName());
+      document.querySelectorAll(".user-mini .avatar, .topbar > .top-actions > .avatar")
+        .forEach(el=>el.textContent=initials(displayName()));
+    }
+    const groupRow = group => `<div class="group-row searchable" data-search="${esc((group.name+" "+group.subject).toLowerCase())}" data-subject="${esc(group.subject.toLowerCase())}"><div class="group-art ${esc(group.color||"")}">${esc(group.icon||"✦")}</div><div><span class="row-title">${esc(group.name)}</span><span class="row-sub">${esc(group.subject)} · ${group.members}/${group.max} members</span></div><span class="pill">${group.isPrivate?"Private":"Open"}</span></div>`;
+    const personRow = person => `<div class="partner searchable" data-search="${esc((person.name+" "+person.subjects+" "+person.degree).toLowerCase())}" data-mode="${esc(person.mode)}"><div class="avatar ${esc(person.color)}">${esc(person.avatar)}</div><div><span class="row-title">${esc(person.name)}</span><span class="row-sub">${esc(person.subjects)}</span></div><span class="match">${person.match}% match</span></div>`;
+    const sessionRow = session => `<div class="wide-row searchable" data-search="${esc((session.subject+" "+session.topic+" "+session.dateTime+" "+session.mode+" "+session.location).toLowerCase())}" data-mode="${esc(session.mode)}" data-time="${new Date(session.dateTime).getTime()}"><div class="resource"><div class="group-art">${session.mode==="Online"?"◉":"⌖"}</div><div><span class="row-title">${esc(session.topic)}</span><span class="row-sub">${esc(session.subject)} · ${esc(session.location||"Location to be confirmed")}</span></div></div><span class="pill ${new Date(session.dateTime).getTime()>Date.now()?"green":"amber"}">${esc(formatDate(session.dateTime))}</span></div>`;
+    function homeView() {
+      const next = [...state.sessions].sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime)).find(s=>new Date(s.dateTime)>new Date());
+      const recentResource = state.resources[0];
+      return `<div class="welcome"><div><div class="eyebrow">${esc(new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"}))}</div><h1>Good to see you, ${esc(displayName().split(/\s+/)[0])} <span style="font-size:24px">✦</span></h1><div class="subline">Ready to make today a little more productive?</div></div><button class="primary" data-create="group">＋ Create a group</button></div>
+        <div class="grid"><div class="stack">
+          <section class="card featured"><div class="card-body"><div class="eyebrow">YOUR NEXT STUDY SESSION</div><h2>${next?`${esc(next.subject)} — ${esc(next.topic)}`:"Make time for a study session"}</h2><p>${next?"Your next session is saved on this device.":"Create a session and keep your study circle on track."}</p><div class="session-bottom"><div class="session-meta"><span>${next?`◷ ${esc(formatDate(next.dateTime))}`:"◷ No upcoming sessions"}</span><span>${next?`◉ ${esc(next.mode)}`:""}</span></div><button class="secondary" data-page="schedule">View schedule →</button></div></div></section>
+          <div class="stats"><article class="card stat"><div class="stat-top">Study groups <span class="stat-icon">◫</span></div><strong>${state.groups.length}</strong><small>Saved on this device</small></article><article class="card stat"><div class="stat-top">Connections <span class="stat-icon">♧</span></div><strong>${state.connections.length}</strong><small>Study partners</small></article><article class="card stat"><div class="stat-top">Sessions <span class="stat-icon">◷</span></div><strong>${state.sessions.length}</strong><small>In your schedule</small></article></div>
+          <section class="card"><div class="card-head"><h2 class="section-title">Study groups</h2><button class="text-link" data-page="groups">See all</button></div><div class="card-body"><div class="group-list">${state.groups.slice(0,3).map(groupRow).join("")||'<div class="empty">Create your first study group.</div>'}</div></div></section>
+        </div><div class="stack side-extra">
+          <section class="card"><div class="card-head"><h2 class="section-title">Study partners for you</h2><button class="text-link" data-page="discover">Explore</button></div><div class="card-body"><div class="partner-list">${state.people.slice(0,2).map(personRow).join("")}</div></div></section>
+          <section class="card"><div class="card-head"><h2 class="section-title">Quick actions</h2></div><div class="card-body"><div class="quick-grid"><button class="quick" data-create="session"><b>＋</b>Schedule a session</button><button class="quick" data-page="discover"><b>⌕</b>Find a study partner</button><button class="quick" data-page="resources"><b>▤</b>Browse resources</button><button class="quick" data-page="discussions"><b>✎</b>Ask a question</button></div></div></section>
+          <section class="card"><div class="card-head"><h2 class="section-title">Recently shared</h2><button class="text-link" data-page="resources">Browse</button></div><div class="card-body">${recentResource?`<div class="resource"><div class="file-icon">${esc(recentResource.type.toUpperCase())}</div><div><span class="row-title">${esc(recentResource.title)}</span><span class="row-sub">${esc(recentResource.subject)}</span></div></div>`:'<div class="empty">Add a resource to start your library.</div>'}</div></section>
+        </div></div>`;
+    }
+    function groupsView() {
+      return `<div class="welcome"><div><div class="eyebrow">YOUR CAMPUS COMMUNITY</div><h1>Study Groups</h1><div class="subline">Find your people and learn together.</div></div><button class="primary" data-create="group">＋ Create a group</button></div><div class="toolbar"><input id="local-search" placeholder="Search groups or subjects..."><select id="group-filter"><option>All subjects</option>${[...new Set(state.groups.map(g=>g.subject))].map(s=>`<option>${esc(s)}</option>`).join("")}</select></div><section class="card"><div class="card-head"><h2 class="section-title">All study groups</h2><span class="pill green">${state.groups.length} groups</span></div><div class="card-body"><div class="wide-list">${state.groups.map(g=>`<div class="wide-row searchable" data-search="${esc((g.name+" "+g.subject).toLowerCase())}" data-subject="${esc(g.subject.toLowerCase())}"><button class="link-button group-open" data-action="group-details" data-id="${esc(g.id)}"><span class="row-title">${esc(g.name)}</span><span class="row-sub">${esc(g.subject)} · ${g.members}/${g.max} members</span><span class="row-sub">${g.isPrivate?"Private group":"Open to join"}</span></button><button class="secondary" data-action="join" data-id="${esc(g.id)}">${g.requested?"Request sent":g.joined?"Joined":g.isPrivate?"Request access":"Join group"}</button></div>`).join("")||'<div class="empty">No groups yet. Create one to get started.</div>'}</div></div></section>`;
+    }
+    function discoverView() {
+      const subjects=[...new Set(state.people.flatMap(person=>person.subjects.split(",").map(value=>value.trim())))].sort();
+      return `<div class="welcome"><div><div class="eyebrow">BETTER TOGETHER</div><h1>Discover your study circle</h1><div class="subline">Thoughtful matches based on your subjects and study style.</div></div></div><div class="toolbar"><input id="local-search" placeholder="Search students or subjects..."><select id="discover-mode"><option>All study modes</option><option>Online</option><option>In-person</option><option>Both</option></select><select id="discover-subject"><option>All subjects</option>${subjects.map(subject=>`<option>${esc(subject)}</option>`).join("")}</select></div><div class="grid"><section class="card"><div class="card-head"><h2 class="section-title">Recommended partners</h2><span class="pill green">${state.people.length} matches</span></div><div class="card-body"><div class="wide-list">${state.people.map(person=>`<div class="wide-row searchable" data-search="${esc((person.name+" "+person.subjects+" "+person.degree).toLowerCase())}" data-mode="${esc(person.mode)}" data-subject="${esc(person.subjects.toLowerCase())}"><div class="resource"><div class="avatar ${esc(person.color)}">${esc(person.avatar)}</div><div><span class="row-title">${esc(person.name)} <span class="match">${person.match}% match</span></span><span class="row-sub">${esc(person.degree)}</span><span class="row-sub">Studying: ${esc(person.subjects)}</span><span class="row-sub">${esc(person.mode)} · Weekday evenings</span></div></div><button class="secondary" data-action="connect" data-id="${esc(person.id)}">${state.connections.includes(person.id)?"Requested":"Connect"}</button></div>`).join("")}</div></div></section><section class="card"><div class="card-head"><h2 class="section-title">How matching works</h2></div><div class="card-body"><p class="subline">Matches are calculated locally—not by an AI service.</p><div class="notice"><i class="notice-dot"></i><p><b>Shared subjects</b><small>Highest weight in the score</small></p></div><div class="notice"><i class="notice-dot" style="background:#43b889"></i><p><b>Academic interests</b><small>More overlap means a better fit</small></p></div><div class="notice"><i class="notice-dot" style="background:#efa943"></i><p><b>Mode and availability</b><small>Helps find a practical study partner</small></p></div></div></section></div>`;
+    }
+    function scheduleView() {
+      const sessions = [...state.sessions].sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime));
+      const filtered = sessions.filter(session=>scheduleFilter==="all"||(scheduleFilter==="upcoming" ? new Date(session.dateTime)>new Date() : new Date(session.dateTime)<=new Date()));
+      return `<div class="welcome"><div><div class="eyebrow">MAKE TIME TO LEARN</div><h1>Study Schedule</h1><div class="subline">Your sessions are saved locally and refresh as you add them.</div></div><button class="primary" data-create="session">＋ Schedule a session</button></div><div class="toolbar"><button class="secondary" data-schedule-filter="all">All</button><button class="secondary" data-schedule-filter="upcoming">Upcoming</button><button class="secondary" data-schedule-filter="past">Past</button><select id="session-mode"><option>All modes</option><option>Online</option><option>In-person</option></select></div><section class="card"><div class="card-head"><h2 class="section-title">${scheduleFilter==="all"?"All sessions":scheduleFilter==="past"?"Past sessions":"Upcoming sessions"}</h2><span class="pill">${filtered.length} sessions</span></div><div class="card-body"><div class="wide-list">${filtered.map(sessionRow).join("")||'<div class="empty">No sessions here yet. Schedule one to get started.</div>'}</div></div></section>`;
+    }
+    function resourcesView() {
+      const subjects=[...new Set(state.resources.map(resource=>resource.subject))].sort();
+      return `<div class="welcome"><div><div class="eyebrow">SHARE WHAT YOU KNOW</div><h1>Academic Resources</h1><div class="subline">A handy shelf for notes, guides, and study material.</div></div><button class="primary" data-create="resource">＋ Add resource</button></div><div class="toolbar"><input id="local-search" placeholder="Search resources or subjects..."><select id="resource-subject"><option>All subjects</option>${subjects.map(subject=>`<option>${esc(subject)}</option>`).join("")}</select><select id="resource-type"><option>All types</option>${[...new Set(state.resources.map(r=>r.type))].map(type=>`<option>${esc(type)}</option>`).join("")}</select></div><div class="grid"><section class="card"><div class="card-head"><h2 class="section-title">Your library</h2><span class="pill">${state.resources.length} resources</span></div><div class="card-body"><div class="wide-list">${state.resources.map(resource=>`<div class="wide-row searchable" data-search="${esc((resource.title+" "+resource.subject+" "+resource.description+" "+resource.type).toLowerCase())}" data-type="${esc(resource.type)}" data-subject="${esc(resource.subject.toLowerCase())}"><div class="resource"><div class="file-icon">${esc(resource.type.toUpperCase())}</div><div><span class="row-title">${esc(resource.title)}</span><span class="row-sub">${esc(resource.subject)} · ${esc(resource.description)}</span></div></div><button class="secondary" data-action="resource-details" data-id="${esc(resource.id)}">${resource.link?"Open":"Details"}</button></div>`).join("")||'<div class="empty">Your library is empty. Add your first resource.</div>'}</div></div></section><section class="card"><div class="card-head"><h2 class="section-title">Saved on this device</h2></div><div class="card-body"><p class="subline">The browser preview saves resource details and optional links locally. The Android app can attach files using the device document picker.</p></div></section></div>`;
+    }
+    function discussionsView() {
+      const subjects=[...new Set(state.discussions.map(discussion=>discussion.subject))].sort();
+      return `<div class="welcome"><div><div class="eyebrow">ASK · ANSWER · LEARN</div><h1>Academic Discussions</h1><div class="subline">Good questions make the whole study circle stronger.</div></div><button class="primary" data-create="discussion">＋ Ask a question</button></div><div class="toolbar"><input id="local-search" placeholder="Search questions or subjects..."><select id="discussion-subject"><option>All subjects</option>${subjects.map(subject=>`<option>${esc(subject)}</option>`).join("")}</select><select id="discussion-filter"><option value="all">All discussions</option><option value="open">Unresolved</option><option value="resolved">Resolved</option></select></div><section class="card"><div class="card-head"><h2 class="section-title">Community questions</h2><span class="pill">${state.discussions.length} discussions</span></div><div class="card-body"><div class="wide-list">${state.discussions.map(discussion=>`<div class="wide-row searchable" data-search="${esc((discussion.title+" "+discussion.subject+" "+discussion.body).toLowerCase())}" data-status="${discussion.resolved?"resolved":"open"}" data-subject="${esc(discussion.subject.toLowerCase())}"><button class="link-button" data-action="discussion-details" data-id="${esc(discussion.id)}"><span class="row-title">${esc(discussion.title)}</span><span class="row-sub">${esc(discussion.subject)} · asked by ${esc(discussion.owner)}</span></button><span class="pill ${discussion.resolved?"green":""}">${discussion.replies.length} replies · ${discussion.resolved?"Resolved":"Open"}</span></div>`).join("")||'<div class="empty">No discussions yet. Ask the first question.</div>'}</div></div></section>`;
+    }
+    function profileView() {
+      const guest=currentSession()?.mode==="guest";
+      const p={...state.profile,name:displayName()};
+      return `<div class="welcome"><div><div class="eyebrow">YOUR LEARNING PROFILE</div><h1>Profile & settings</h1><div class="subline">${guest?"You are browsing as a guest.":"Your profile is stored only in this browser."}</div></div><div>${guest?"":'<button class="secondary" data-create="profile">Edit profile</button> '}<button class="secondary" data-action="logout">${guest?"Exit guest mode":"Sign out"}</button></div></div><section class="card profile-hero"><div class="avatar">${esc(initials(p.name))}</div><div><h2>${esc(p.name)}</h2><p>${guest?"Guest access":`${esc(p.degree)} · Semester ${esc(p.semester)}`}</p><p style="margin-top:7px">${guest?"Your profile is not linked.":esc(p.university)}</p></div><span class="pill green" style="margin-left:auto">${guest?"Guest":"Local profile"}</span></section>${guest?"":`<div class="grid" style="margin-top:18px"><section class="card"><div class="card-head"><h2 class="section-title">Academic interests</h2></div><div class="card-body"><div class="tag-list">${p.subjects.split(",").concat(p.interests.split(",")).map(tag=>`<span class="tag">${esc(tag.trim())}</span>`).join("")}</div><h3 style="font-size:13px;margin:24px 0 7px">About</h3><p class="subline">${esc(p.about)}</p></div></section><section class="card"><div class="card-head"><h2 class="section-title">Preferences</h2></div><div class="card-body"><div class="notice"><i class="notice-dot"></i><p><b>Study mode</b><small>${esc(p.mode)}</small></p></div><div class="notice"><i class="notice-dot" style="background:#43b889"></i><p><b>Availability</b><small>${esc(p.availability)}</small></p></div><div class="notice"><i class="notice-dot" style="background:#efa943"></i><p><b>Privacy</b><small>Data stays on this device</small></p></div></div></section></div>`}`;
+    }
     const renderers={home:homeView,groups:groupsView,discover:discoverView,schedule:scheduleView,resources:resourcesView,discussions:discussionsView,profile:profileView};
-    function show(name){currentPage=name; const title={home:"Home",groups:"Study Groups",discover:"Discover",schedule:"Schedule",resources:"Resources",discussions:"Discussions",profile:"Profile"}[name]||"Home"; document.getElementById("crumb").textContent=title; document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name)); page.innerHTML=(renderers[name]||homeView)(); document.getElementById("global-search").value=""; }
-    function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
-    function openCreate(kind){createKind=kind;document.getElementById("dialog-title").textContent=kind==="session"?"Schedule a study session":"Create a study group";document.getElementById("create-name").placeholder=kind==="session"?"e.g. SQL joins revision":"e.g. Java OOP Circle";document.getElementById("create-subject").placeholder=kind==="session"?"Subject":"e.g. Object-Oriented Programming";document.getElementById("dialog-save").textContent=kind==="session"?"Schedule":"Create";document.getElementById("create-dialog").showModal();}
-    document.addEventListener("click",event=>{const nav=event.target.closest("[data-page]");if(nav){show(nav.dataset.page);return;}const create=event.target.closest("[data-create]");if(create){openCreate(create.dataset.create);return;}const action=event.target.closest("[data-action]");if(action){if(action.dataset.action==="join")toast(`Request sent to join ${action.dataset.name}`);else if(action.dataset.action==="connect")toast(`Connection request sent to ${action.dataset.name}`);else toast(action.dataset.message||"Done");}});
-    document.getElementById("notifications").addEventListener("click",()=>toast("You have 2 unread demo notifications."));
-    document.getElementById("create-form").addEventListener("submit",event=>{if(event.submitter&&event.submitter.value==="cancel")return;event.preventDefault();const name=document.getElementById("create-name").value.trim(),subject=document.getElementById("create-subject").value.trim();if(!name||!subject)return;if(createKind==="group"){groups.unshift({name,subject,members:1,max:10,color:"green",icon:"✦",isNew:true});if(currentPage==="groups")show("groups");}else{sessions.unshift({subject,topic:name,when:"Just added · Upcoming",mode:"Online",location:"Details to be confirmed"});if(currentPage==="schedule")show("schedule");}document.getElementById("create-dialog").close();event.target.reset();toast(createKind==="group"?"Study group added to this preview":"Session added to this preview");});
+    function show(name) {
+      currentPage=name;
+      const title={home:"Home",groups:"Study Groups",discover:"Discover",schedule:"Schedule",resources:"Resources",discussions:"Discussions",profile:"Profile"}[name]||"Home";
+      document.getElementById("crumb").textContent=title;
+      document.querySelectorAll(".nav button").forEach(button=>button.classList.toggle("active",button.dataset.page===name));
+      page.innerHTML=(renderers[name]||homeView)();
+      document.getElementById("global-search").value="";
+      updateUserChrome();
+      updateNotificationBadge();
+      filterRows("");
+    }
+    function toast(message) {
+      const el=document.getElementById("toast");
+      el.textContent=message;
+      el.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer=setTimeout(()=>el.classList.remove("show"),2400);
+    }
+    function setAuthMode(mode) {
+      authMode=mode;
+      const creating=mode==="signup";
+      document.getElementById("auth-title").textContent=creating?"Create your account":"Welcome back";
+      document.getElementById("auth-subtitle").textContent=creating
+        ?"Add your name and the essentials to start your study space."
+        :"Sign in to continue to your dashboard.";
+      document.getElementById("auth-name-wrap").hidden=!creating;
+      document.getElementById("auth-name").required=creating;
+      document.getElementById("auth-password").autocomplete=creating?"new-password":"current-password";
+      document.getElementById("auth-submit").textContent=creating?"Create account":"Sign in";
+      document.getElementById("auth-signin-tab").classList.toggle("active",!creating);
+      document.getElementById("auth-signup-tab").classList.toggle("active",creating);
+    }
+    function showAuth() {
+      document.body.classList.add("auth-mode");
+      setAuthMode(authMode);
+    }
+    function showDashboard() {
+      document.body.classList.remove("auth-mode");
+      show("home");
+    }
+    function continueAfterAuth() {
+      const session=currentSession();
+      if(!session) {
+        showAuth();
+      } else {
+        showDashboard();
+        if(session.mode!=="guest"&&!state.profileComplete) {
+          requestAnimationFrame(()=>requestAnimationFrame(openProfilePrompt));
+        }
+      }
+    }
+    function openProfilePrompt() {
+      document.getElementById("profile-prompt-dialog").showModal();
+    }
+    function openCompleteProfile() {
+      ["complete-name","complete-university","complete-degree","complete-semester",
+        "complete-subjects","complete-interests","complete-availability","complete-about"]
+        .forEach(id=>document.getElementById(id).value="");
+      document.getElementById("complete-mode").value="";
+      document.getElementById("complete-profile-dialog").showModal();
+    }
+    function field(label,id,placeholder,type="text",required=false,value="") {
+      return `<label for="${id}">${label}</label><input id="${id}" type="${type}" placeholder="${esc(placeholder)}" value="${esc(value)}" ${required?"required":""}>`;
+    }
+    function profileFields(profile) {
+      return [
+        field("Semester","extra-semester","6","number",true,String(profile.semester)),
+        field("Subjects (comma separated)","extra-subjects","Data Structures, Databases","text",true,profile.subjects),
+        field("Interests (comma separated)","extra-interests","AI, UI/UX","text",true,profile.interests),
+        '<label for="extra-mode">Study mode</label><select id="extra-mode"><option>Both</option><option>Online</option><option>In-person</option></select>',
+        field("Availability","extra-availability","Weekdays after 4 PM","text",true,profile.availability),
+        `<label for="extra-about">About</label><textarea id="extra-about" rows="3" required>${esc(profile.about)}</textarea>`,
+        field("University","extra-university","University","text",true,profile.university)
+      ].join("");
+    }
+    function openCreate(kind) {
+      createKind=kind;
+      const name=document.getElementById("create-name");
+      const subject=document.getElementById("create-subject");
+      const dynamic=document.getElementById("create-dynamic");
+      const profile=state.profile;
+      const config=({
+        group:["Create a study group","Group name","e.g. Java OOP Circle","Subject","e.g. Object-Oriented Programming","Create",`${field("Description","extra-description","What will your group study?","text",true)}${field("Member limit","extra-limit","10","number",true,"10")}<label for="extra-privacy">Visibility</label><select id="extra-privacy"><option value="open">Open group</option><option value="private">Private group</option></select>`],
+        session:["Schedule a study session","Topic","e.g. SQL joins revision","Subject","e.g. Database Systems","Schedule",`${field("Date and time","extra-date","Date and time","datetime-local",true)}<label for="extra-mode">Study mode</label><select id="extra-mode"><option>Online</option><option>In-person</option></select>${field("Location or meeting link","extra-location","Optional")}`],
+        resource:["Add an academic resource","Resource title","e.g. SQL Joins Cheat Sheet","Subject","e.g. Database Systems","Save resource",`<label for="extra-type">Resource type</label><select id="extra-type"><option>PDF</option><option>Notes</option><option>Slides</option><option>Link</option></select>${field("Description","extra-description","What is this resource about?","text",true)}${field("Optional web link","extra-link","https://example.com","url")}`],
+        discussion:["Ask the community","Question title","e.g. How does normalization work?","Subject","e.g. Database Systems","Post question",`<label for="extra-body">Question details</label><textarea id="extra-body" rows="4" required placeholder="Add enough detail to help others answer"></textarea>`],
+        profile:["Edit your profile","Your name","Name","Degree or program","e.g. Software Engineering","Save profile",profileFields(profile)]
+      })[kind];
+      document.getElementById("dialog-title").textContent=config[0];
+      document.getElementById("create-name-label").textContent=config[1];
+      name.placeholder=config[2]; name.value=kind==="profile"?profile.name:"";
+      document.getElementById("create-subject-label").textContent=config[3];
+      subject.placeholder=config[4]; subject.value=kind==="profile"?profile.degree:"";
+      document.getElementById("dialog-save").textContent=config[5];
+      dynamic.innerHTML=config[6];
+      if(kind==="profile") document.getElementById("extra-mode").value=profile.mode;
+      document.getElementById("create-dialog").showModal();
+      name.focus();
+    }
+    function nextSchedule() {
+      return [...state.sessions].sort((a,b)=>new Date(a.dateTime)-new Date(b.dateTime))
+        .find(session=>new Date(session.dateTime)>new Date());
+    }
+    function openNotifications() {
+      const content=document.getElementById("detail-content");
+      content.innerHTML=`<h2>Notifications</h2><p class="subline">${unreadCount()} unread</p><div class="wide-list">${state.notifications.map(item=>`<div class="wide-row"><div><span class="row-title">${esc(item.title)} ${item.read?"":"· New"}</span><span class="row-sub">${esc(item.message)}</span></div></div>`).join("")||'<div class="empty">You are all caught up.</div>'}</div><div class="dialog-actions"><button class="secondary" data-action="mark-read">Mark all as read</button></div>`;
+      document.getElementById("detail-dialog").showModal();
+    }
+    function openGroup(id) {
+      const group=state.groups.find(item=>item.id===id);
+      if(!group)return;
+      document.getElementById("detail-content").innerHTML=`<div class="eyebrow">${group.isPrivate?"PRIVATE STUDY GROUP":"OPEN STUDY GROUP"}</div><h2>${esc(group.name)}</h2><p class="subline">${esc(group.subject)} · ${group.members}/${group.max} members</p><p>${esc(group.description||"A place to learn and work together.")}</p><div class="dialog-actions"><button class="secondary" data-page="resources">Open resource library</button><button class="secondary" data-page="discussions">Open discussions</button><button class="primary" data-action="join" data-id="${esc(id)}">${group.requested?"Request sent":group.joined?"Joined":group.isPrivate?"Request access":"Join group"}</button></div>`;
+      document.getElementById("detail-dialog").showModal();
+    }
+    function openDiscussion(id) {
+      const discussion=state.discussions.find(item=>item.id===id);
+      if(!discussion)return;
+      document.getElementById("detail-content").innerHTML=`<div class="eyebrow">${discussion.resolved?"RESOLVED":"OPEN QUESTION"}</div><h2>${esc(discussion.title)}</h2><p class="subline">${esc(discussion.subject)} · asked by ${esc(discussion.owner)}</p><p>${esc(discussion.body)}</p><h3>Replies (${discussion.replies.length})</h3><div class="wide-list">${discussion.replies.map(reply=>`<div class="wide-row">${esc(reply)}</div>`).join("")||'<div class="empty">No replies yet. Start the conversation.</div>'}</div>${discussion.resolved?"":`<label for="reply-text">Your reply</label><textarea id="reply-text" rows="3" placeholder="Write a helpful response"></textarea><div class="dialog-actions"><button class="primary" data-action="reply" data-id="${esc(id)}">Post reply</button></div>`}<div class="dialog-actions"><button class="secondary" data-action="resolve" data-id="${esc(id)}">${discussion.resolved?"Reopen discussion":"Mark resolved"}</button></div>`;
+      document.getElementById("detail-dialog").showModal();
+    }
+    function openResource(id) {
+      const resource=state.resources.find(item=>item.id===id);
+      if(!resource)return;
+      if(resource.link) {
+        try {
+          const url=new URL(resource.link);
+          if(url.protocol!=="https:"&&url.protocol!=="http:") throw new Error("Unsupported link");
+          window.open(url.href,"_blank","noopener,noreferrer");
+          return;
+        } catch(error) {
+          console.error("Could not open resource link:",error);
+          toast("This resource link is invalid.");
+        }
+      }
+      document.getElementById("detail-content").innerHTML=`<div class="eyebrow">${esc(resource.type.toUpperCase())} RESOURCE</div><h2>${esc(resource.title)}</h2><p class="subline">${esc(resource.subject)}</p><p>${esc(resource.description)}</p><p class="subline">${resource.link?"Link saved on this device.":"No external file is attached to this preview resource."}</p>`;
+      document.getElementById("detail-dialog").showModal();
+    }
+    function applyAction(action) {
+      const id=action.dataset.id;
+      if(action.dataset.action==="join") {
+        const group=state.groups.find(item=>item.id===id);
+        if(!group)return;
+        if(group.joined||group.requested){toast(group.joined?"You already joined this group":"Your request is already saved");return;}
+        if(group.isPrivate) {
+          group.requested=true;
+          addNotification("Join request saved",`Your request to join ${group.name} is pending.`);
+        } else {
+          group.joined=true;
+          group.members=Math.min(group.members+1,group.max);
+          addNotification("Group joined",`You joined ${group.name}.`);
+        }
+        saveState(group.isPrivate?"Join request saved on this device":"You joined this group");
+        show(currentPage);
+        if(document.getElementById("detail-dialog").open) openGroup(id);
+      } else if(action.dataset.action==="connect") {
+        const person=state.people.find(item=>item.id===id);
+        if(!person||state.connections.includes(id)){toast("Connection request already saved");return;}
+        state.connections.push(id);
+        addNotification("Connection request saved",`Your study partner request to ${person.name} is pending.`);
+        saveState("Connection request saved on this device");
+        show(currentPage);
+      } else if(action.dataset.action==="group-details") {
+        openGroup(id);
+      } else if(action.dataset.action==="discussion-details") {
+        openDiscussion(id);
+      } else if(action.dataset.action==="resource-details") {
+        openResource(id);
+      } else if(action.dataset.action==="reply") {
+        const discussion=state.discussions.find(item=>item.id===id);
+        const input=document.getElementById("reply-text");
+        if(!discussion||!input||!input.value.trim()){toast("Write a reply first");return;}
+        discussion.replies.push(input.value.trim());
+        addNotification("Reply posted",`Your reply was added to “${discussion.title}”.`);
+        saveState("Reply saved on this device");
+        openDiscussion(id);
+      } else if(action.dataset.action==="resolve") {
+        const discussion=state.discussions.find(item=>item.id===id);
+        if(!discussion)return;
+        discussion.resolved=!discussion.resolved;
+        saveState(discussion.resolved?"Discussion marked resolved":"Discussion reopened");
+        show(currentPage);
+        openDiscussion(id);
+      } else if(action.dataset.action==="mark-read") {
+        state.notifications.forEach(item=>item.read=true);
+        saveState("Notifications marked as read");
+        openNotifications();
+      } else if(action.dataset.action==="about") {
+        toast("Brain Buddy stores this preview's data in your browser only.");
+      } else if(action.dataset.action==="logout") {
+        if(document.getElementById("profile-prompt-dialog").open) {
+          document.getElementById("profile-prompt-dialog").close();
+        }
+        if(document.getElementById("complete-profile-dialog").open) {
+          document.getElementById("complete-profile-dialog").close();
+        }
+        sessionStorage.removeItem(AUTH_KEY);
+        authMode="signin";
+        showAuth();
+      }
+    }
+    document.addEventListener("click",event=>{
+      const nav=event.target.closest("[data-page]");
+      if(nav){if(document.getElementById("detail-dialog").open)document.getElementById("detail-dialog").close();show(nav.dataset.page);return;}
+      const create=event.target.closest("[data-create]");
+      if(create){openCreate(create.dataset.create);return;}
+      const schedule=event.target.closest("[data-schedule-filter]");
+      if(schedule){scheduleFilter=schedule.dataset.scheduleFilter;show("schedule");return;}
+      const action=event.target.closest("[data-action]");
+      if(action){applyAction(action);return;}
+    });
+    document.getElementById("notifications").addEventListener("click",openNotifications);
+    document.getElementById("auth-signin-tab").addEventListener("click",()=>setAuthMode("signin"));
+    document.getElementById("auth-signup-tab").addEventListener("click",()=>setAuthMode("signup"));
+    document.getElementById("auth-guest").addEventListener("click",()=>{
+      sessionStorage.setItem(AUTH_KEY,JSON.stringify({mode:"guest"}));
+      showDashboard();
+    });
+    document.getElementById("auth-form").addEventListener("submit",event=>{
+      event.preventDefault();
+      const email=document.getElementById("auth-email").value.trim();
+      const password=document.getElementById("auth-password").value;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Enter a valid email address");return;}
+      if(password.length<6){toast("Use at least 6 characters for the demo password");return;}
+      if(authMode==="signup") {
+        const name=document.getElementById("auth-name").value.trim();
+        if(name.length<2){toast("Enter your name");return;}
+        state.profile.name=name;
+        state.profileComplete=false;
+        saveState();
+      }
+      sessionStorage.setItem(AUTH_KEY,JSON.stringify({mode:"demo",email}));
+      continueAfterAuth();
+    });
+    document.getElementById("complete-profile-form").addEventListener("submit",event=>{
+      event.preventDefault();
+      const semester=Number(document.getElementById("complete-semester").value);
+      if(!Number.isInteger(semester)||semester<1||semester>12) {
+        toast("Enter a semester between 1 and 12");
+        return;
+      }
+      state.profile={
+        ...state.profile,
+        name:document.getElementById("complete-name").value.trim(),
+        university:document.getElementById("complete-university").value.trim(),
+        degree:document.getElementById("complete-degree").value.trim(),
+        semester,
+        subjects:document.getElementById("complete-subjects").value.trim(),
+        interests:document.getElementById("complete-interests").value.trim(),
+        mode:document.getElementById("complete-mode").value,
+        availability:document.getElementById("complete-availability").value.trim(),
+        about:document.getElementById("complete-about").value.trim()
+      };
+      state.profileComplete=true;
+      saveState("Profile completed on this device");
+      document.getElementById("complete-profile-dialog").close();
+      showDashboard();
+    });
+    document.getElementById("profile-prompt-complete").addEventListener("click",()=>{
+      document.getElementById("profile-prompt-dialog").close();
+      openCompleteProfile();
+    });
+    document.getElementById("profile-prompt-skip").addEventListener("click",()=>{
+      document.getElementById("profile-prompt-dialog").close();
+      showDashboard();
+    });
+    document.getElementById("complete-back").addEventListener("click",()=>{
+      document.getElementById("complete-profile-dialog").close();
+      openProfilePrompt();
+    });
+    document.getElementById("profile-prompt-dialog").addEventListener("cancel",event=>{
+      event.preventDefault();
+    });
+    document.getElementById("complete-profile-dialog").addEventListener("cancel",event=>{
+      event.preventDefault();
+      document.getElementById("complete-profile-dialog").close();
+      openProfilePrompt();
+    });
+    document.getElementById("dialog-cancel").addEventListener("click",()=>document.getElementById("create-dialog").close());
+    document.getElementById("detail-close").addEventListener("click",()=>document.getElementById("detail-dialog").close());
+    document.getElementById("create-form").addEventListener("submit",event=>{
+      event.preventDefault();
+      const name=document.getElementById("create-name").value.trim();
+      const subject=document.getElementById("create-subject").value.trim();
+      const value=id=>document.getElementById(id)?.value.trim()||"";
+      if(!name||!subject)return;
+      if(createKind==="group") {
+        const limit=Number(value("extra-limit"));
+        if(!Number.isInteger(limit)||limit<2||limit>50){toast("Member limit must be between 2 and 50");return;}
+        const group={id:newId("g"),name,subject,description:value("extra-description"),members:1,max:limit,color:"green",icon:"✦",isPrivate:value("extra-privacy")==="private"};
+        state.groups.unshift(group);
+        addNotification("Study group created",`${name} is ready for students.`);
+      } else if(createKind==="session") {
+        const dateTime=new Date(value("extra-date"));
+        if(Number.isNaN(dateTime.getTime())){toast("Choose a valid date and time");return;}
+        const session={id:newId("s"),topic:name,subject,dateTime:dateTime.toISOString(),mode:value("extra-mode"),location:value("extra-location")||"Location to be confirmed"};
+        state.sessions.unshift(session);
+        addNotification("Study session scheduled",`${name} · ${formatDate(session.dateTime)}`);
+      } else if(createKind==="resource") {
+        const resource={id:newId("r"),title:name,subject,type:value("extra-type"),description:value("extra-description"),link:value("extra-link")};
+        state.resources.unshift(resource);
+        addNotification("Resource saved",`${name} was added to your library.`);
+      } else if(createKind==="discussion") {
+        const discussion={id:newId("d"),title:name,subject,body:value("extra-body"),owner:displayName(),replies:[],resolved:false};
+        state.discussions.unshift(discussion);
+        addNotification("Discussion posted",`${name} is ready for replies.`);
+      } else if(createKind==="profile") {
+        const semester=Number(value("extra-semester"));
+        if(!Number.isInteger(semester)||semester<1||semester>12){toast("Enter a valid semester (1–12)");return;}
+        state.profile={...state.profile,name,degree:subject,semester,subjects:value("extra-subjects"),interests:value("extra-interests"),mode:value("extra-mode"),availability:value("extra-availability"),about:value("extra-about"),university:value("extra-university")};
+      }
+      document.getElementById("create-dialog").close();
+      event.target.reset();
+      saveState(createKind==="profile"?"Profile saved on this device":"Saved on this device");
+      show(currentPage);
+    });
     document.getElementById("global-search").addEventListener("input",event=>filterRows(event.target.value));
     document.addEventListener("input",event=>{if(event.target.id==="local-search")filterRows(event.target.value);});
-    document.addEventListener("change",event=>{if(event.target.id==="group-filter"){const value=event.target.value;document.querySelectorAll(".searchable").forEach(row=>row.hidden=value!=="All subjects"&&!row.dataset.search.includes(value.toLowerCase()));}});
-    function filterRows(query){const q=query.toLowerCase().trim();const rows=[...document.querySelectorAll(".searchable")];if(rows.length){rows.forEach(row=>row.hidden=!!q&&!row.dataset.search.includes(q));}else if(q){show("discover");document.getElementById("local-search").value=query;filterRows(query);}}
-    show("home");
+    document.addEventListener("change",event=>{
+      if(["group-filter","discover-mode","discover-subject","session-mode","resource-subject","resource-type","discussion-subject","discussion-filter"].includes(event.target.id))filterRows(document.getElementById("local-search")?.value||"");
+    });
+    function filterRows(query) {
+      const q=(query||document.getElementById("local-search")?.value||"").toLowerCase().trim();
+      document.querySelectorAll(".searchable").forEach(row=>{
+        let visible=!q||row.dataset.search.includes(q);
+        const groupFilter=document.getElementById("group-filter")?.value;
+        const modeFilter=document.getElementById("discover-mode")?.value;
+        const discoverSubject=document.getElementById("discover-subject")?.value;
+        const sessionMode=document.getElementById("session-mode")?.value;
+        const resourceSubject=document.getElementById("resource-subject")?.value;
+        const typeFilter=document.getElementById("resource-type")?.value;
+        const discussionSubject=document.getElementById("discussion-subject")?.value;
+        const discussionFilter=document.getElementById("discussion-filter")?.value;
+        if(groupFilter&&groupFilter!=="All subjects"&&!row.dataset.subject?.includes(groupFilter.toLowerCase()))visible=false;
+        if(modeFilter&&modeFilter!=="All study modes"&&row.dataset.mode!==modeFilter)visible=false;
+        if(discoverSubject&&discoverSubject!=="All subjects"&&!row.dataset.subject?.includes(discoverSubject.toLowerCase()))visible=false;
+        if(sessionMode&&sessionMode!=="All modes"&&row.dataset.mode!==sessionMode)visible=false;
+        if(resourceSubject&&resourceSubject!=="All subjects"&&row.dataset.subject!==resourceSubject.toLowerCase())visible=false;
+        if(typeFilter&&typeFilter!=="All types"&&row.dataset.type!==typeFilter)visible=false;
+        if(discussionSubject&&discussionSubject!=="All subjects"&&row.dataset.subject!==discussionSubject.toLowerCase())visible=false;
+        if(discussionFilter&&discussionFilter!=="all"&&row.dataset.status!==discussionFilter)visible=false;
+        if(currentPage==="schedule"&&scheduleFilter!=="all"){
+          const isUpcoming=Number(row.dataset.time)>Date.now();
+          if(scheduleFilter==="upcoming"&&!isUpcoming)visible=false;
+          if(scheduleFilter==="past"&&isUpcoming)visible=false;
+        }
+        row.hidden=!visible;
+      });
+    }
+    window.addEventListener("storage",event=>{
+      if(event.key===STORAGE_KEY&&event.newValue){
+        const latest=JSON.parse(event.newValue);
+        state={...state,...latest};
+        show(currentPage);
+      }
+    });
+    updateUserChrome();
+    continueAfterAuth();
   </script>
 </body>
 </html>

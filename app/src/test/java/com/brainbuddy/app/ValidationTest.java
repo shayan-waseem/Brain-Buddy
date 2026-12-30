@@ -10,8 +10,9 @@ public class ValidationTest {
         assertFalse(Validation.isBlank("Database Systems"));
     }
 
-    @Test public void validatesUniversityEmailAndPassword() {
+    @Test public void acceptsCommonEmailDomainsAndValidatesPassword() {
         assertTrue(Validation.validEmail("student@ssuet.edu.pk"));
+        assertTrue(Validation.validEmail("learner@example.org"));
         assertFalse(Validation.validEmail("not-an-email"));
         assertTrue(Validation.validPassword("123456"));
         assertFalse(Validation.validPassword("123"));

@@ -33,6 +33,7 @@ public class DiscussionEditorActivity extends AppCompatActivity {
             return;
         }
         Discussion discussion = new Discussion(0, subject, title, body, 1, false, 0);
+        discussion.setGroupId(getIntent().getIntExtra("group_id", 0));
         BrainBuddyRepository repository = new BrainBuddyRepository(this);
         repository.execute(() -> {
             long id = repository.insertDiscussion(discussion);

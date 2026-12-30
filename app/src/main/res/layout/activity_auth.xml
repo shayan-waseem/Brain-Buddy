@@ -4,23 +4,36 @@
     android:background="@color/background" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="24dp">
-        <ImageView android:layout_width="64dp" android:layout_height="64dp"
-            android:src="@drawable/ic_launcher" android:layout_marginTop="42dp"
-            android:contentDescription="@string/app_name"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Welcome back" android:textSize="30sp" android:textStyle="bold"
-            android:textColor="@color/text_primary" android:layout_marginTop="20dp"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        <ImageView android:layout_width="56dp" android:layout_height="56dp"
+            android:src="@drawable/ic_launcher" android:contentDescription="@string/app_name"/>
+        <TextView android:id="@+id/text_auth_title" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Welcome back"
+            android:textSize="30sp" android:textStyle="bold"
+            android:textColor="@color/text_primary" android:layout_marginTop="18dp"/>
+        <TextView android:id="@+id/text_auth_subtitle" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="Sign in to continue learning with your campus community."
             android:textColor="@color/text_secondary" android:layout_marginTop="8dp"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/field_name" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:hint="Your name" android:visibility="gone">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edit_name" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:inputType="textPersonName"
+                android:imeOptions="actionNext"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="32dp" android:hint="University email">
+            android:layout_marginTop="16dp" android:hint="Email">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edit_email" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:inputType="textEmailAddress"
-                android:text="shayan@ssuet.edu.pk"/>
+                android:imeOptions="actionNext"/>
         </com.google.android.material.textfield.TextInputLayout>
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
             <com.google.android.material.textfield.TextInputLayout
@@ -29,20 +42,27 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_password" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:inputType="textPassword"
-                    android:text="brainbuddy"/>
+                    android:imeOptions="actionDone"/>
             </com.google.android.material.textfield.TextInputLayout>
             <TextView android:id="@+id/text_password_toggle" android:layout_width="wrap_content"
                 android:layout_height="48dp" android:text="Show" android:gravity="center"
-                android:textColor="@color/indigo" android:padding="12dp"/>
+                android:textColor="@color/indigo" android:padding="12dp"
+                android:contentDescription="Show password" android:clickable="true"
+                android:focusable="true"/>
         </LinearLayout>
+
         <Button android:id="@+id/button_login" android:layout_width="match_parent"
             android:layout_height="52dp" android:text="Sign in" android:layout_marginTop="24dp"/>
-        <Button android:id="@+id/button_demo" android:layout_width="match_parent"
-            android:layout_height="52dp" android:text="Continue as demo student"
-            android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.OutlinedButton"/>
+        <Button android:id="@+id/text_mode_switch" android:layout_width="match_parent"
+            android:layout_height="48dp" android:text="New here? Create account"
+            android:textColor="@color/indigo" android:layout_marginTop="4dp"
+            style="@style/Widget.Material3.Button.TextButton"/>
+        <Button android:id="@+id/button_guest" android:layout_width="match_parent"
+            android:layout_height="52dp" android:text="Continue as guest"
+            android:layout_marginTop="4dp" style="@style/Widget.Material3.Button.OutlinedButton"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Demo mode is stored locally. No real account or cloud verification is used."
+            android:text="This app currently uses local demo sign-in. No account service is connected, and passwords are never saved."
             android:textSize="12sp" android:textColor="@color/text_secondary"
-            android:gravity="center" android:layout_marginTop="18dp"/>
+            android:gravity="center" android:layout_marginTop="16dp"/>
     </LinearLayout>
 </ScrollView>

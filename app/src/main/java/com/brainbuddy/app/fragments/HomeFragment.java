@@ -18,6 +18,7 @@ import com.brainbuddy.app.activities.GroupEditorActivity;
 import com.brainbuddy.app.activities.ResourceBrowserActivity;
 import com.brainbuddy.app.activities.DiscussionBrowserActivity;
 import com.brainbuddy.app.activities.SessionEditorActivity;
+import com.brainbuddy.app.models.Student;
 import com.brainbuddy.app.repositories.BrainBuddyRepository;
 
 import java.text.SimpleDateFormat;
@@ -27,12 +28,17 @@ import java.util.List;
 import java.util.Locale;
 
 public class HomeFragment extends Fragment {
+    private RecyclerView list;
+    private TextView greeting;
+    private BrainBuddyRepository repository;
+
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_home, container, false);
         TextView date = root.findViewById(R.id.text_date);
         date.setText(new SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(new Date()));
+        greeting = root.findViewById(R.id.text_home_welcome);
         root.findViewById(R.id.button_create_group).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), GroupEditorActivity.class)));
         root.findViewById(R.id.button_schedule).setOnClickListener(v ->
@@ -41,20 +47,52 @@ public class HomeFragment extends Fragment {
                 startActivity(new Intent(requireContext(), ResourceBrowserActivity.class)));
         root.findViewById(R.id.button_discussions).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), DiscussionBrowserActivity.class)));
-        RecyclerView list = root.findViewById(R.id.home_list);
+        list = root.findViewById(R.id.home_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        BrainBuddyRepository repository = new BrainBuddyRepository(requireContext());
+        repository = new BrainBuddyRepository(requireContext());
+        return root;
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (repository != null) loadHome();
+    }
+
+    private void loadHome() {
+        boolean guestMode = requireContext().getSharedPreferences("brain_buddy", 0)
+                .getBoolean("guest_mode", false);
         repository.execute(() -> {
             List<String> items = new ArrayList<>();
-            items.add("Database Systems — SQL Joins\nToday, 4:00 PM • Online");
+            Student student = repository.getStudent(1);
+            List<com.brainbuddy.app.models.StudySession> sessions = repository.getSessions();
+            for (var session : sessions) {
+                items.add(session.getSubject() + " — " + session.getTopic() + "\n"
+                        + session.getDateTime() + " • " + session.getMode());
+            }
             for (var group : repository.getGroups()) {
                 items.add(group.getName() + "\n" + group.getSubject() + " • " + group.getMemberCount() + " members");
             }
-            items.add("SQL Joins Cheat Sheet\nDatabase Systems • Local PDF");
-            if (getActivity() != null) getActivity().runOnUiThread(() ->
-                    list.setAdapter(new StringAdapter(items)));
+            for (var resource : repository.getResources()) {
+                items.add(resource.getTitle() + "\n" + resource.getSubject() + " • " + resource.getType());
+            }
+            if (items.isEmpty()) items.add("Nothing here yet. Create a group or schedule a session to get started.");
+            if (getActivity() != null) getActivity().runOnUiThread(() -> {
+                if (guestMode) {
+                    greeting.setText(getGreeting() + ", Guest");
+                } else if (student != null) {
+                    String firstName = student.getName().split("\\s+", 2)[0];
+                    greeting.setText(getGreeting() + ", " + firstName);
+                }
+                list.setAdapter(new StringAdapter(items));
+            });
         });
-        return root;
+    }
+
+    private String getGreeting() {
+        int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        if (hour < 12) return "Good morning";
+        if (hour < 17) return "Good afternoon";
+        return "Good evening";
     }
 
     private static class StringAdapter extends RecyclerView.Adapter<StringAdapter.Holder> {

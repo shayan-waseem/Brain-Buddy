@@ -8,6 +8,7 @@ public class ResourceItem {
     private String description;
     private String uri;
     private int ownerId;
+    private int groupId;
 
     public ResourceItem() {}
     public ResourceItem(int id, String title, String subject, String type,
@@ -29,4 +30,6 @@ public class ResourceItem {
     public void setUri(String uri) { this.uri = uri; }
     public int getOwnerId() { return ownerId; }
     public void setOwnerId(int ownerId) { this.ownerId = ownerId; }
+    public int getGroupId() { return groupId; }
+    public void setGroupId(int groupId) { this.groupId = groupId; }
 }

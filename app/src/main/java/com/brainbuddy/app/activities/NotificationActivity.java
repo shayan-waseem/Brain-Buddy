@@ -12,6 +12,9 @@ import com.brainbuddy.app.R;
 import com.brainbuddy.app.repositories.BrainBuddyRepository;
 
 public class NotificationActivity extends AppCompatActivity {
+    private BrainBuddyRepository repository;
+    private TextView output;
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         LinearLayout root = new LinearLayout(this);
@@ -26,7 +29,7 @@ public class NotificationActivity extends AppCompatActivity {
         Button clear = new Button(this);
         clear.setText("Mark all as read");
         root.addView(clear);
-        TextView output = new TextView(this);
+        output = new TextView(this);
         output.setTextColor(getResources().getColor(R.color.text_primary, getTheme()));
         output.setPadding(32,32,32,32);
         output.setBackgroundResource(R.drawable.bg_card);
@@ -35,14 +38,23 @@ public class NotificationActivity extends AppCompatActivity {
         scroll.addView(root);
         setContentView(scroll);
 
-        BrainBuddyRepository repository = new BrainBuddyRepository(this);
-        repository.execute(() -> {
-            java.util.List<String> items = repository.getNotifications();
-            runOnUiThread(() -> output.setText(items.isEmpty() ? "No notifications." : String.join("\n\n", items)));
-        });
+        repository = new BrainBuddyRepository(this);
         clear.setOnClickListener(v -> repository.execute(() -> {
             repository.markNotificationsRead();
-            runOnUiThread(() -> output.setText("All notifications marked as read."));
+            loadNotifications();
         }));
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (repository != null) loadNotifications();
+    }
+
+    private void loadNotifications() {
+        repository.execute(() -> {
+            java.util.List<String> items = repository.getNotifications();
+            runOnUiThread(() -> output.setText(
+                    items.isEmpty() ? "No notifications." : String.join("\n\n", items)));
+        });
     }
 }

@@ -6,8 +6,8 @@
         android:orientation="vertical" android:padding="20dp">
         <TextView android:id="@+id/text_date" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:textColor="@color/text_secondary"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Good evening, Shayan" android:textSize="26sp" android:textStyle="bold"
+        <TextView android:id="@+id/text_home_welcome" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Welcome back" android:textSize="26sp" android:textStyle="bold"
             android:textColor="@color/text_primary" android:layout_marginTop="4dp"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:layout_marginTop="18dp">

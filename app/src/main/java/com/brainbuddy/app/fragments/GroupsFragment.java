@@ -28,6 +28,7 @@ import java.util.Locale;
 
 public class GroupsFragment extends Fragment {
     private RecyclerView recycler;
+    private EditText search;
     private List<StudyGroup> all = new ArrayList<>();
     private BrainBuddyRepository repository;
 
@@ -37,7 +38,7 @@ public class GroupsFragment extends Fragment {
         View root = inflater.inflate(R.layout.fragment_groups, container, false);
         recycler = root.findViewById(R.id.groups_list);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        EditText search = root.findViewById(R.id.input_groups_search);
+        search = root.findViewById(R.id.input_groups_search);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {}
@@ -46,7 +47,6 @@ public class GroupsFragment extends Fragment {
         root.findViewById(R.id.button_add_group).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), GroupEditorActivity.class)));
         repository = new BrainBuddyRepository(requireContext());
-        load();
         return root;
     }
 
@@ -55,7 +55,8 @@ public class GroupsFragment extends Fragment {
     private void load() {
         repository.execute(() -> {
             all = repository.getGroups();
-            if (getActivity() != null) getActivity().runOnUiThread(() -> filter(""));
+            if (getActivity() != null) getActivity().runOnUiThread(() ->
+                    filter(search.getText().toString()));
         });
     }
 

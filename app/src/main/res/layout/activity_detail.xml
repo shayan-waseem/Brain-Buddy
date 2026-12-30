@@ -17,10 +17,10 @@
             android:layout_height="52dp" android:text="Join / Request access"
             android:layout_marginTop="18dp"/>
         <Button android:id="@+id/detail_resources" android:layout_width="match_parent"
-            android:layout_height="52dp" android:text="Add local resource"
+            android:layout_height="52dp" android:text="Group resources"
             android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.TonalButton"/>
         <Button android:id="@+id/detail_discussion" android:layout_width="match_parent"
-            android:layout_height="52dp" android:text="Post discussion"
+            android:layout_height="52dp" android:text="Group discussions"
             android:layout_marginTop="8dp" style="@style/Widget.Material3.Button.OutlinedButton"/>
     </LinearLayout>
 </ScrollView>

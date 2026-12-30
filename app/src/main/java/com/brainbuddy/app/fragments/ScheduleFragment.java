@@ -21,23 +21,33 @@ import com.brainbuddy.app.repositories.BrainBuddyRepository;
 import java.util.List;
 
 public class ScheduleFragment extends Fragment {
+    private RecyclerView list;
+    private BrainBuddyRepository repository;
+
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_schedule, container, false);
-        RecyclerView list = root.findViewById(R.id.schedule_list);
+        list = root.findViewById(R.id.schedule_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         root.findViewById(R.id.button_add_session).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), SessionEditorActivity.class)));
-        BrainBuddyRepository repository = new BrainBuddyRepository(requireContext());
+        repository = new BrainBuddyRepository(requireContext());
+        return root;
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (repository != null) loadSessions();
+    }
+
+    private void loadSessions() {
         repository.execute(() -> {
             List<StudySession> sessions = repository.getSessions();
             if (getActivity() != null) getActivity().runOnUiThread(() ->
                     list.setAdapter(new Adapter(sessions)));
         });
-        return root;
     }
-    @Override public void onResume() { super.onResume(); View v = getView(); if (v != null) {} }
 
     private static class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
         final List<StudySession> items;

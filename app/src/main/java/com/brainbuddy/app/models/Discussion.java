@@ -8,6 +8,7 @@ public class Discussion {
     private int ownerId;
     private boolean resolved;
     private int replyCount;
+    private int groupId;
 
     public Discussion() {}
     public Discussion(int id, String subject, String title, String body,
@@ -29,4 +30,6 @@ public class Discussion {
     public void setResolved(boolean resolved) { this.resolved = resolved; }
     public int getReplyCount() { return replyCount; }
     public void setReplyCount(int replyCount) { this.replyCount = replyCount; }
+    public int getGroupId() { return groupId; }
+    public void setGroupId(int groupId) { this.groupId = groupId; }
 }

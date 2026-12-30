@@ -19,7 +19,9 @@ public class GroupEditorActivity extends AppCompatActivity {
         setContentView(R.layout.activity_editor);
         ((TextView)findViewById(R.id.editor_title)).setText("Create study group");
         ((EditText)findViewById(R.id.editor_name)).setHint("Group name");
-        ((EditText)findViewById(R.id.editor_extra)).setHint("Maximum members");
+        EditText memberLimit = findViewById(R.id.editor_extra);
+        memberLimit.setHint("Maximum members");
+        memberLimit.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         findViewById(R.id.editor_save).setOnClickListener(v -> save());
     }
     private void save() {

@@ -25,6 +25,7 @@
         <activity android:name=".activities.SessionEditorActivity" android:exported="false" />
         <activity android:name=".activities.ResourceEditorActivity" android:exported="false" />
         <activity android:name=".activities.DiscussionEditorActivity" android:exported="false" />
+        <activity android:name=".activities.DiscussionDetailActivity" android:exported="false" />
         <activity android:name=".activities.ProfileEditorActivity" android:exported="false" />
         <activity android:name=".activities.ResourceBrowserActivity" android:exported="false" />
         <activity android:name=".activities.DiscussionBrowserActivity" android:exported="false" />
